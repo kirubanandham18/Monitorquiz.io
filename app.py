@@ -72,8 +72,9 @@ allowed_origins = [
     "https://127.0.0.1:5000"
 ]
 # Allow additional origins from environment for production
-if os.environ.get('ALLOWED_ORIGINS'):
-    allowed_origins.extend(os.environ.get('ALLOWED_ORIGINS').split(','))
+allowed_origins_env = os.environ.get('ALLOWED_ORIGINS')
+if allowed_origins_env:
+    allowed_origins.extend(allowed_origins_env.split(','))
 
 socketio.init_app(app, async_mode='eventlet', cors_allowed_origins=allowed_origins, message_queue=f'redis://localhost:6379/0' if redis_client else None)
 
