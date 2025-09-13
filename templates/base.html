@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}BigBossizzz{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Theme System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-system.css') }}">
+    
+    <!-- Accessibility Features -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/accessibility-features.css') }}">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    
+    <!-- Mobile App Enhancements -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-enhancements.css') }}">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    
+    <!-- Mobile Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BigBossizzz">
+    <meta name="theme-color" content="#3182ce">
+    <meta name="msapplication-TileColor" content="#4a5568">
+    <meta name="msapplication-navbutton-color" content="#3182ce">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ url_for('static', filename='images/icon-152x152.png') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ url_for('static', filename='images/icon-192x192.png') }}">
+    
+    <!-- Mobile Optimization -->
+    <meta name="format-detection" content="telephone=no">
+    <meta name="msapplication-tap-highlight" content="no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Professional Loading Screen Styles -->
+    <style>
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .loading-container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            max-width: 400px;
+            padding: 2rem;
+        }
+
+        .professional-loader {
+            position: relative;
+            margin: 0 auto 2rem;
+            width: 60px;
+            height: 60px;
+        }
+
+        .loader-ring {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(59, 130, 246, 0.1);
+            border-radius: 50%;
+            border-top: 2px solid #3b82f6;
+            animation: professional-spin 1.2s cubic-bezier(0.4, 0.0, 0.2, 1) infinite;
+        }
+
+        .loader-ring:nth-child(2) {
+            width: 45px;
+            height: 45px;
+            top: 7.5px;
+            left: 7.5px;
+            border-top: 2px solid #6366f1;
+            animation-delay: -0.3s;
+            animation-duration: 1.5s;
+        }
+
+        .loader-ring:nth-child(3) {
+            width: 30px;
+            height: 30px;
+            top: 15px;
+            left: 15px;
+            border-top: 2px solid #8b5cf6;
+            animation-delay: -0.6s;
+            animation-duration: 1.8s;
+        }
+
+        @keyframes professional-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand-name {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .brand-tagline {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 2rem;
+        }
+
+        .loading-text {
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            margin-bottom: 0.5rem;
+        }
+
+        .loading-subtitle {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .progress-container {
+            width: 280px;
+            margin: 0 auto;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 3px;
+            background: rgba(148, 163, 184, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #6366f1);
+            border-radius: 2px;
+            animation: progressMove 2s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes progressMove {
+            0% { width: 0%; margin-left: 0%; }
+            50% { width: 75%; margin-left: 12.5%; }
+            100% { width: 100%; margin-left: 0%; }
+        }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Skip link targets with proper focus handling -->
+    <div id="navigation" tabindex="-1" class="sr-only"></div>
+    <div id="main-content" tabindex="-1" class="sr-only"></div>
+    <div id="quiz-content" tabindex="-1" class="sr-only"></div>
+    <div id="footer" tabindex="-1" class="sr-only"></div>
+    <!-- Professional Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-container">
+            <div class="brand-logo">
+                <div class="brand-name">BigBossizzz</div>
+            </div>
+            
+            <div class="brand-tagline">Secure Examination Platform</div>
+            
+            <div class="professional-loader">
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+            </div>
+            
+            <div class="loading-text">Initializing Secure Environment</div>
+            
+            <div class="loading-subtitle">
+                Setting up your secure examination session with advanced proctoring
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar-container">
+                    <div class="progress-fill"></div>
+                </div>
+                <div style="font-size: 0.75rem; color: #64748b; text-align: center;">
+                    <i class="fas fa-shield-alt"></i> Secured by BigBossizzz
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="BigBossizzz" style="height: 32px; width: auto; margin-right: 8px;">
+                <strong>BigBossizzz</strong>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dashboard') }}">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        
+                        {% if current_user.is_host() %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('create_quiz') }}">
+                                    <i class="fas fa-plus"></i> Create Quiz
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% if current_user.is_admin() %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                                    <i class="fas fa-cog"></i> Admin
+                                </a>
+                            </li>
+                        {% endif %}
+                        {% if current_user.is_authenticated and current_user.role == 'participant' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('student_request_appeal') }}">
+                                    <i class="fas fa-balance-scale"></i> Appeal Violations
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                    
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('help_page') }}">
+                            <i class="fas fa-question-circle"></i> Help
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- Real-time Date and Time Display -->
+                <div class="navbar-text d-none d-lg-block me-3">
+                    <div class="text-center">
+                        <div id="currentTime" class="fw-bold text-primary mb-0" style="font-size: 0.9rem;"></div>
+                        <div id="currentDate" class="text-muted" style="font-size: 0.75rem;"></div>
+                    </div>
+                </div>
+                
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static">
+                                <i class="fas fa-user"></i> {{ current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url_for('profile') }}" 
+                                       data-bs-toggle="tooltip" data-bs-placement="left" 
+                                       title="Edit your profile information and account settings.">
+                                    <i class="fas fa-user-edit"></i> Profile
+                                </a></li>
+                                {% if current_user.is_admin() %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header"><i class="fas fa-cogs"></i> System Management</h6></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_users') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Create, edit, and manage user accounts. View user statistics and permissions.">
+                                        <i class="fas fa-users"></i> User Management
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_quiz_management') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Oversee all quizzes in the system. Monitor quiz performance and settings.">
+                                        <i class="fas fa-clipboard-list"></i> Quiz Management
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_course_management') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Manage courses, assign hosts to courses, and enroll participants.">
+                                        <i class="fas fa-graduation-cap"></i> Course Management
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_violations') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Review proctoring violations and security incidents across all quizzes.">
+                                        <i class="fas fa-exclamation-triangle"></i> Security Violations
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_violation_appeals') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Review and process appeals from users who received violation flags.">
+                                        <i class="fas fa-balance-scale"></i> Violation Appeals
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_manage_flags') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Manage user flags and review flagged accounts.">
+                                        <i class="fas fa-flag"></i> User Flags
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_analytics') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="View comprehensive system analytics and performance metrics.">
+                                        <i class="fas fa-chart-line"></i> System Analytics
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_bulk_users') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Perform bulk operations on user accounts and data management.">
+                                        <i class="fas fa-users-cog"></i> Bulk Operations
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_alert_thresholds') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Configure alert thresholds for proctoring events and automated responses.">
+                                        <i class="fas fa-sliders-h"></i> Alert Thresholds
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_export_database') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Export system data and generate reports for analysis and backup.">
+                                        <i class="fas fa-database"></i> Database Export
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_system_settings') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Configure global system settings and platform-wide preferences.">
+                                        <i class="fas fa-cog"></i> System Settings
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_audit_logs') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="View detailed audit logs of system activities and user actions.">
+                                        <i class="fas fa-file-alt"></i> Audit Logs
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_quiz_attempts') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Monitor and manage all quiz attempts across the system.">
+                                        <i class="fas fa-clock"></i> Quiz Attempts
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_hosts') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Manage host accounts and monitor their activities.">
+                                        <i class="fas fa-user-tie"></i> Host Management
+                                    </a></li>
+                                {% endif %}
+                                {% if current_user.is_host() %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header"><i class="fas fa-chalkboard-teacher"></i> Host Management</h6></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('create_quiz') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Create new quizzes with custom questions and proctoring settings.">
+                                        <i class="fas fa-plus"></i> Create Quiz
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('host_participants') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Manage participants in your courses and view their quiz progress.">
+                                        <i class="fas fa-users"></i> Manage Participants
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('host_monitoring') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Monitor ongoing quiz sessions and proctoring events in real-time.">
+                                        <i class="fas fa-eye"></i> Live Monitoring
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('host_login_activity') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="Track login activity and security events for your participants.">
+                                        <i class="fas fa-sign-in-alt"></i> Login Activity
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('host_heatmap_dashboard') }}" 
+                                           data-bs-toggle="tooltip" data-bs-placement="left" 
+                                           title="View real-time collaboration heatmaps and insights for your quizzes.">
+                                        <i class="fas fa-fire"></i> Heatmap Dashboard
+                                    </a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('logout') }}">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('login') }}">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('register') }}">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light border-top py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-desktop text-primary"></i> BigBossizzz</h5>
+                    <p class="mb-0 text-muted">Secure online examination and quiz management system.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="mb-2">
+                        <a href="{{ url_for('help_page') }}" class="text-decoration-none me-3">
+                            <i class="fas fa-question-circle"></i> Help & Documentation
+                        </a>
+                    </div>
+                    <small class="text-muted">
+                        &copy; 2025 BigBossizzz. All rights reserved.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Scroll to Top Button -->
+    <button class="scroll-to-top" id="scrollToTopBtn" onclick="scrollToTop()" title="Scroll to top">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    
+    <!-- Loading Manager -->
+    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
+    
+    <!-- Theme Manager -->
+    <script src="{{ url_for('static', filename='js/theme-manager.js') }}"></script>
+    
+    <!-- Accessibility Manager -->
+    <script src="{{ url_for('static', filename='js/accessibility-manager.js') }}"></script>
+    
+    <!-- Offline Manager -->
+    <script src="{{ url_for('static', filename='js/offline-manager.js') }}"></script>
+    
+    <!-- Voice Commands -->
+    <script src="{{ url_for('static', filename='js/voice-commands.js') }}"></script>
+    
+    <!-- Mobile App Enhancement -->
+    <script src="{{ url_for('static', filename='js/mobile-app.js') }}"></script>
+    
+    <!-- Scroll to Top Functionality -->
+    <script>
+        // Show/hide scroll to top button when user scrolls past halfway point
+        window.addEventListener('scroll', function() {
+            const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+            const scrollPosition = window.scrollY;
+            const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const halfwayPoint = documentHeight / 2;
+            
+            if (scrollPosition > halfwayPoint) {
+                scrollToTopBtn.classList.add('show');
+            } else {
+                scrollToTopBtn.classList.remove('show');
+            }
+        });
+        
+        // Smooth scroll to top function
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+        
+        // Real-time Date and Time Display
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format time (HH:MM:SS AM/PM)
+            const timeOptions = {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            };
+            
+            // Format date (Day, Month DD, YYYY)
+            const dateOptions = {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            };
+            
+            const timeString = now.toLocaleTimeString('en-US', timeOptions);
+            const dateString = now.toLocaleDateString('en-US', dateOptions);
+            
+            // Update DOM elements if they exist
+            const timeElement = document.getElementById('currentTime');
+            const dateElement = document.getElementById('currentDate');
+            
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+            
+            if (dateElement) {
+                dateElement.textContent = dateString;
+            }
+        }
+        
+        // CSRF Token Helper for AJAX requests
+        function getCSRFToken() {
+            const token = document.querySelector('meta[name="csrf-token"]');
+            return token ? token.getAttribute('content') : '';
+        }
+        
+        // Auto-attach CSRF token to all fetch requests
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options = {}) {
+            if (options.method && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(options.method.toUpperCase())) {
+                options.headers = options.headers || {};
+                if (!options.headers['X-CSRFToken'] && !options.headers['X-CSRF-Token']) {
+                    options.headers['X-CSRFToken'] = getCSRFToken();
+                }
+            }
+            return originalFetch.call(this, url, options);
+        };
+        
+        // Auto-attach CSRF token to all jQuery AJAX requests (if jQuery is available)
+        if (typeof $ !== 'undefined') {
+            $.ajaxSetup({
+                beforeSend: function(xhr, settings) {
+                    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(settings.type.toUpperCase())) {
+                        xhr.setRequestHeader('X-CSRFToken', getCSRFToken());
+                    }
+                }
+            });
+        }
+
+        // Update time immediately and then every second
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            // Initialize Bootstrap tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover focus',
+                    delay: { show: 300, hide: 100 },
+                    html: false,
+                    container: 'body'
+                });
+            });
+            
+            // Handle System Management menu toggle
+            const systemManagementMenu = document.getElementById('systemManagementMenu');
+            const systemManagementChevron = document.getElementById('systemManagementChevron');
+            
+            if (systemManagementMenu && systemManagementChevron) {
+                systemManagementMenu.addEventListener('show.bs.collapse', function () {
+                    systemManagementChevron.classList.remove('fa-chevron-down');
+                    systemManagementChevron.classList.add('fa-chevron-up');
+                });
+                
+                systemManagementMenu.addEventListener('hide.bs.collapse', function () {
+                    systemManagementChevron.classList.remove('fa-chevron-up');
+                    systemManagementChevron.classList.add('fa-chevron-down');
+                });
+            }
+        });
+    </script>
+    
+    {% block extra_scripts %}{% endblock %}
+    
+    <!-- Mobile Bottom Navigation (Server-Rendered for Permanent Route Safety) -->
+    {% include '_mobile_nav.html' %}
+</body>
+</html>

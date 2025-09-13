@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - BigBossizzz{% endblock %}
+
+{% block extra_head %}
+<style>
+.mobile-header {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+    color: white;
+    padding: 2rem 1rem 3rem;
+    margin: -1rem -15px 0;
+    border-radius: 0 0 2rem 2rem;
+}
+.stats-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    text-align: center;
+    border: none;
+    margin-bottom: 1rem;
+}
+.quiz-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: none;
+    transition: all 0.3s ease;
+}
+.quiz-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 1rem;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+@media (max-width: 768px) {
+    .container { padding-bottom: 5rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Mobile Header -->
+<div class="mobile-header">
+    <div class="text-center mb-3">
+        <h2 class="mb-1">{{ greeting_icon }} {{ greeting }},</h2>
+        <h1 class="mb-0">{{ current_user.username|title }}</h1>
+        <span class="badge" style="background: rgba(255,255,255,0.2); color: white; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 50px; margin-top: 0.5rem;">PARTICIPANT</span>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mt-4 mb-4">
+    <div class="col-6 mb-3">
+        <a href="{{ url_for('participant_completed') }}" class="text-decoration-none">
+            <div class="stats-card">
+                <div class="mb-2" style="width: 50px; height: 50px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="fas fa-trophy" style="color: white; font-size: 1.2rem;"></i>
+                </div>
+                <h2 class="text-dark mb-1">{{ my_attempts|selectattr('status', 'equalto', 'completed')|list|length }}</h2>
+                <p class="text-muted mb-0">Completed</p>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-6 mb-3">
+        <a href="{{ url_for('participant_in_progress') }}" class="text-decoration-none">
+            <div class="stats-card">
+                <div class="mb-2" style="width: 50px; height: 50px; background: #f59e0b; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="fas fa-clock" style="color: white; font-size: 1.2rem;"></i>
+                </div>
+                {% set in_progress_attempts = my_attempts|selectattr('status', 'equalto', 'in_progress')|list|length %}
+                {% set not_started_quizzes = [] %}
+                {% for quiz in available_quizzes %}
+                    {% set user_attempt = my_attempts|selectattr('quiz_id', 'equalto', quiz.id)|first %}
+                    {% if not user_attempt %}{{ not_started_quizzes.append(quiz) or '' }}{% endif %}
+                {% endfor %}
+                <h2 class="text-dark mb-1">{{ in_progress_attempts + not_started_quizzes|length }}</h2>
+                <p class="text-muted mb-0">In Progress</p>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-6 mb-3">
+        <a href="{{ url_for('participant_average_score') }}" class="text-decoration-none">
+            <div class="stats-card">
+                <div class="mb-2" style="width: 50px; height: 50px; background: #8b5cf6; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="fas fa-chart-line" style="color: white; font-size: 1.2rem;"></i>
+                </div>
+                {% set completed_attempts = my_attempts|selectattr('status', 'equalto', 'completed')|selectattr('score')|list %}
+                <h2 class="text-dark mb-1">
+                    {% if completed_attempts %}
+                        {{ (completed_attempts|map(attribute='score')|sum / completed_attempts|length)|round(0)|int }}%
+                    {% else %}
+                        —
+                    {% endif %}
+                </h2>
+                <p class="text-muted mb-0">Average Score</p>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-6 mb-3">
+        <div class="stats-card violation-container" style="cursor: pointer;" onclick="showViolationDetails()">
+            <div class="mb-2" style="width: 50px; height: 50px; background: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <i class="fas fa-exclamation-triangle" style="color: white; font-size: 1.2rem;"></i>
+            </div>
+            {% set user_violations = my_attempts|map(attribute='proctoring_events')|list %}
+            {% set all_violations = [] %}
+            {% for events in user_violations %}{% for event in events %}{{ all_violations.append(event) or '' }}{% endfor %}{% endfor %}
+            
+            {% set highest_violation = none %}
+            {% set severity_levels = {'low': 1, 'medium': 2, 'high': 3, 'critical': 4} %}
+            {% set highest_level = 0 %}
+            {% for violation in all_violations %}
+                {% set level = severity_levels.get(violation.severity, 0) %}
+                {% if level > highest_level %}
+                    {% set highest_level = level %}
+                    {% set highest_violation = violation %}
+                {% endif %}
+            {% endfor %}
+            
+            <h2 class="text-dark mb-1">{{ 1 if highest_violation else 0 }}</h2>
+            <p class="text-muted mb-0">{{ highest_violation.severity|title if highest_violation else 'No' }} Violation{{ 's' if highest_violation else '' }}</p>
+            
+            <!-- Hidden violation data for JavaScript -->
+            <script type="application/json" id="violationData">
+                {% if highest_violation %}
+                {
+                    "event_type": "{{ highest_violation.event_type }}",
+                    "severity": "{{ highest_violation.severity }}",
+                    "details": "{{ highest_violation.details }}",
+                    "timestamp": "{{ highest_violation.timestamp.strftime('%Y-%m-%d %H:%M:%S') if highest_violation.timestamp else 'Unknown' }}"
+                }
+                {% else %}
+                null
+                {% endif %}
+            </script>
+        </div>
+    </div>
+</div>
+
+<!-- Available Quizzes Section -->
+<div class="mb-4">
+    <h3 class="text-dark mb-3">Available Quizzes</h3>
+    <div class="">
+        {% if available_quizzes %}
+            {% for quiz in available_quizzes %}
+            <div class="quiz-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="text-dark mb-1">{{ quiz.title }}</h5>
+                    <i class="fas fa-chevron-right text-muted"></i>
+                </div>
+                <p class="text-muted mb-2">{{ quiz.description[:30] if quiz.description else 'No description provided' }}</p>
+                
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3">
+                        <i class="fas fa-clock text-muted me-1"></i>
+                        <small class="text-muted">{{ quiz.time_limit }} min</small>
+                    </div>
+                    <div class="me-3">
+                        <i class="fas fa-question-circle text-muted me-1"></i>
+                        <small class="text-muted">{{ quiz.questions|length }} questions</small>
+                    </div>
+                    {% if quiz.proctoring_enabled %}
+                    <span class="badge" style="background: #ef4444; color: white; font-size: 0.75rem;">Proctored</span>
+                    {% endif %}
+                </div>
+                
+                {% set user_attempt_in_progress = my_attempts|selectattr('quiz_id', 'equalto', quiz.id)|selectattr('status', 'equalto', 'in_progress')|first %}
+                {% set user_attempt_completed = my_attempts|selectattr('quiz_id', 'equalto', quiz.id)|selectattr('status', 'equalto', 'completed')|first %}
+                {% if user_attempt_in_progress %}
+                    <a href="{{ url_for('continue_quiz', attempt_id=user_attempt_in_progress.id) }}" class="btn w-100" style="background: #f59e0b; color: white; border-radius: 0.75rem; padding: 0.75rem;">
+                        <i class="fas fa-play me-2"></i> Continue Quiz
+                    </a>
+                {% elif user_attempt_completed %}
+                    <div class="row">
+                        <div class="col-6">
+                            <a href="{{ url_for('quiz_results', attempt_id=user_attempt_completed.id) }}" class="btn w-100" style="background: #10b981; color: white; border-radius: 0.75rem; padding: 0.75rem;">
+                                <i class="fas fa-eye me-2"></i> View Answers
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <span class="btn w-100" style="background: #6b7280; color: white; border-radius: 0.75rem; padding: 0.75rem; cursor: default;">
+                                <i class="fas fa-check me-2"></i> Completed
+                            </span>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}" class="btn w-100" style="background: #6366f1; color: white; border-radius: 0.75rem; padding: 0.75rem;">
+                        <i class="fas fa-play me-2"></i> Start Quiz
+                    </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                <h5>No Quizzes Available</h5>
+                <p class="text-muted">Check back later for new quizzes.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav d-md-none">
+    <div class="row text-center">
+        <div class="col-3">
+            <a href="{{ url_for('participant_dashboard') }}" class="text-decoration-none">
+                <i class="fas fa-home" style="color: #6366f1; font-size: 1.5rem;"></i>
+                <div style="color: #6366f1; font-size: 0.75rem; font-weight: 600;">Dashboard</div>
+            </a>
+        </div>
+        <div class="col-3">
+            <a href="#" class="text-decoration-none text-muted">
+                <i class="fas fa-chart-bar" style="font-size: 1.5rem;"></i>
+                <div style="font-size: 0.75rem;">Statistics</div>
+            </a>
+        </div>
+        <div class="col-3">
+            <a href="{{ url_for('profile') }}" class="text-decoration-none text-muted">
+                <i class="fas fa-user" style="font-size: 1.5rem;"></i>
+                <div style="font-size: 0.75rem;">Profile</div>
+            </a>
+        </div>
+        <div class="col-3">
+            <a href="#" class="text-decoration-none text-muted">
+                <i class="fas fa-cog" style="font-size: 1.5rem;"></i>
+                <div style="font-size: 0.75rem;">Settings</div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Violation Details Modal -->
+<div class="modal fade" id="violationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #ef4444; color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Violation Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="violationDetails">
+                    <p class="text-muted">No violation details available.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showViolationDetails() {
+    const violationDataElement = document.getElementById('violationData');
+    const violationData = violationDataElement ? JSON.parse(violationDataElement.textContent) : null;
+    
+    const detailsContainer = document.getElementById('violationDetails');
+    
+    if (violationData) {
+        detailsContainer.innerHTML = `
+            <div class="alert alert-danger">
+                <h6 class="fw-bold mb-2">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    ${violationData.severity.toUpperCase()} SEVERITY VIOLATION
+                </h6>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-4"><strong>Type:</strong></div>
+                    <div class="col-sm-8">${violationData.event_type.replace(/_/g, ' ').toUpperCase()}</div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-sm-4"><strong>Details:</strong></div>
+                    <div class="col-sm-8">${violationData.details}</div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-sm-4"><strong>Time:</strong></div>
+                    <div class="col-sm-8">${violationData.timestamp}</div>
+                </div>
+            </div>
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Note:</strong> Only the highest severity violation is displayed. Contact your instructor if you have questions about this violation.
+            </div>
+        `;
+    } else {
+        detailsContainer.innerHTML = `
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>Great job!</strong> You have no recorded violations.
+            </div>
+        `;
+    }
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('violationModal'));
+    modal.show();
+}
+</script>
+
+{% endblock %}
