@@ -8,7 +8,6 @@ wtforms==3.1.2
 werkzeug==3.0.3
 gunicorn==23.0.0
 psycopg2-binary==2.9.9
-mysqlclient==2.2.4
 sqlalchemy==2.0.31
 email-validator==2.2.0
 eventlet==0.36.1
